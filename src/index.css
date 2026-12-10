@@ -1,0 +1,247 @@
+/* Fonts are self-hosted (no Google Fonts request). Each @font-face has a
+   unicode-range, so a file only downloads when its characters are used. */
+@import '@fontsource-variable/cormorant/wght.css';
+@import '@fontsource-variable/cormorant/wght-italic.css';
+@import '@fontsource-variable/jost/wght.css';
+
+@import 'tailwindcss';
+
+/* Fallback faces sized to match the web fonts (measured in Chrome), so text
+   keeps the same width and height when the real font swaps in: no layout
+   shift (CLS) on the hero. */
+@font-face {
+  font-family: 'Cormorant Fallback';
+  src: local('Georgia');
+  size-adjust: 88.2%;
+  ascent-override: 104.3%;
+  descent-override: 32.9%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Cormorant Fallback';
+  font-style: italic;
+  src: local('Georgia Italic'), local('Georgia-Italic');
+  size-adjust: 78.2%;
+  ascent-override: 117.6%;
+  descent-override: 37.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Jost Fallback';
+  src: local('Segoe UI'), local('Arial');
+  size-adjust: 98%;
+  ascent-override: 109.2%;
+  descent-override: 38.8%;
+  line-gap-override: 0%;
+}
+
+/* Short screens (small laptops, browser with toolbars): `short:` classes */
+@custom-variant short (@media (max-height: 760px));
+
+/* ==========================================================================
+   VERSION 1 — "Royal Ember" (dark)
+   Warm black stage, brass gold as the primary, deep wine as the secondary,
+   cream text. Every token becomes a Tailwind class automatically, e.g.
+   --color-brass-500 → bg-brass-500 / text-brass-500 / border-brass-500
+   --font-display    → font-display
+   ========================================================================== */
+@theme {
+  /* --- Night: dark maroon backgrounds (never pure #000) --- */
+  --color-night-950: #230b10; /* main page background (deep oxblood) */
+  --color-night-900: #2c1016; /* alternate sections */
+  --color-night-800: #39171e; /* cards */
+  --color-night-700: #4e232c; /* borders, dividers */
+
+  /* --- Brass: PRIMARY (buttons, highlights, icons, key headings) --- */
+  --color-brass-100: #f5e6c4;
+  --color-brass-300: #e8c47e; /* hover, light end of gradients */
+  --color-brass-500: #c99a4b; /* PRIMARY */
+  --color-brass-700: #8f6a2e;
+
+  /* --- Wine: SECONDARY (section washes, badges, glows) --- */
+  --color-wine-400: #a83a3f;
+  --color-wine-600: #7a1f2b; /* SECONDARY */
+  --color-wine-800: #45111a;
+
+  /* --- Ember: accent, sparingly (tandoor glow, "Chef's special") --- */
+  --color-ember-500: #e07a3f;
+
+  /* --- Ivory + ink: the light (daytime) parts of the page --- */
+  --color-ivory-50: #f8f1e6;
+  --color-ivory-100: #f3e6d2;
+  --color-ink-900: #2a1216; /* headings on ivory */
+  --color-ink-600: #6a4a42; /* body text on ivory */
+
+  /* --- Cream: text on dark --- */
+  --color-cream-50: #f6ecdc; /* headings, body */
+  --color-cream-300: #c9b79c; /* muted text */
+  --color-cream-500: #8e7d66; /* captions, fine print */
+
+  /* --- Fonts --- */
+  --font-display: 'Cormorant Variable', 'Cormorant Fallback', Georgia, serif; /* headings */
+  --font-sans: 'Jost Variable', 'Jost Fallback', 'Segoe UI', system-ui, sans-serif; /* body, buttons, labels */
+  --font-hand: 'Caveat Variable', 'Segoe Print', cursive; /* guest-book handwriting (loaded with the Reviews section) */
+
+  /* --- Motion: one easing curve for every animation --- */
+  --ease-luxe: cubic-bezier(0.22, 1, 0.36, 1);
+
+  /* --- Wide letter spacing for uppercase labels --- */
+  --tracking-label: 0.32em;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    background-color: var(--color-night-950);
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--color-night-950);
+    color: var(--color-cream-50);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  html {
+    scroll-behavior: auto;
+  }
+
+  ::selection {
+    background-color: var(--color-brass-500);
+    color: var(--color-night-950);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Steam: three soft wisps that rise and fade above the dish in the spotlight.
+   -------------------------------------------------------------------------- */
+.steam span {
+  position: absolute;
+  bottom: 0;
+  width: 34%;
+  height: 70%;
+  border-radius: 50%;
+  /* Soft edge comes from the gradient itself (no blur filter), so the
+     animation stays on the compositor and costs no repaints. */
+  background: radial-gradient(closest-side, rgb(246 236 220 / 0.16), rgb(246 236 220 / 0.06) 55%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: steam-rise 4.2s ease-out infinite;
+}
+.steam span:nth-child(1) { left: 8%; animation-delay: 0s; }
+.steam span:nth-child(2) { left: 36%; animation-delay: 1.4s; }
+.steam span:nth-child(3) { left: 62%; animation-delay: 2.8s; }
+
+@keyframes steam-rise {
+  0% { transform: translate3d(0, 20%, 0) scale(0.6, 0.8); opacity: 0; }
+  25% { opacity: 1; }
+  100% { transform: translate3d(12%, -90%, 0) scale(1.3, 1.4); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .steam { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   V1 hero, "The Turning Table": geometry in pure CSS, so the first frame can
+   be pre-rendered and painted before any JavaScript runs.
+   Phone: the table's centre is below the screen; the spotlight is the top of
+   the dish ring, under the text.
+   Desktop: the table's centre is the bottom-right corner of the screen, so
+   only a quarter of it shows, rising as an arc from the bottom. The spotlight
+   sits on the diagonal (225°): dishes rise from the bottom edge, pause there,
+   and leave through the right edge.
+   -------------------------------------------------------------------------- */
+.turning-stage {
+  --dish: min(66vw, 32svh);
+  --spot-x: 50vw;
+  --spot-y: 73.5svh;
+  --ring: max(calc(var(--dish) * 1.25), 42svh);
+  --table: calc(var(--ring) + var(--dish) * 0.75);
+  --cx: var(--spot-x);
+  --cy: calc(var(--spot-y) + var(--ring));
+  --spot-angle: -90deg;
+}
+@media (min-width: 768px) {
+  .turning-stage {
+    --table: min(92svh, 50vw);
+    --dish: calc(var(--table) * 0.64);
+    --ring: calc(var(--table) - var(--dish) * 0.34);
+    --cx: 100vw;
+    --cy: 100svh;
+    /* 212°: the spotlight leans left, toward the text, instead of the
+       45° diagonal, so the dish sits beside the story without a gap. */
+    --spot-x: calc(var(--cx) - var(--ring) * 0.848);
+    --spot-y: calc(var(--cy) - var(--ring) * 0.53);
+    --spot-angle: 212deg;
+  }
+}
+
+.turning-disc {
+  position: absolute;
+  left: calc(var(--cx) - var(--table));
+  top: calc(var(--cy) - var(--table));
+  width: calc(var(--table) * 2);
+  height: calc(var(--table) * 2);
+}
+
+/* Each dish sits on the ring at its own angle (--slot, set inline), turned so
+   it faces the guest when the table brings it to the spotlight. */
+.turning-dish {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--dish);
+  height: var(--dish);
+  margin: calc(var(--dish) / -2);
+  transform: rotate(calc(var(--spot-angle) - var(--slot))) translateX(var(--ring)) rotate(calc(-1 * var(--spot-angle)));
+}
+
+.turning-glow {
+  background: radial-gradient(
+    circle calc(var(--dish) * 0.95) at var(--spot-x) var(--spot-y),
+    rgb(232 196 126 / 0.1),
+    transparent 70%
+  );
+}
+.turning-shade {
+  background: radial-gradient(
+    circle calc(var(--dish) * 2.1) at var(--spot-x) var(--spot-y),
+    transparent calc(var(--dish) * 0.55),
+    rgb(35 11 16 / 0.5) calc(var(--dish) * 1.2),
+    rgb(35 11 16 / 0.8) 100%
+  );
+}
+.turning-steam {
+  position: absolute;
+  left: calc(var(--spot-x) - var(--dish) * 0.2);
+  top: calc(var(--spot-y) - var(--dish) * 0.55);
+  width: calc(var(--dish) * 0.4);
+  height: calc(var(--dish) * 0.55);
+}
+
+/* Text column: stops before the dish in the spotlight (desktop). */
+@media (min-width: 768px) {
+  .turning-text {
+    max-width: min(640px, calc(var(--spot-x) - var(--dish) / 2 - 64px - max(0px, (100vw - 80rem) / 2)));
+  }
+}
+
+/* Sideways swipe rows (phone) without a visible scrollbar */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* V1 occasions: the line under the current occasion fills while it waits */
+.occasion-timer {
+  animation: occasion-timer linear forwards;
+}
+@keyframes occasion-timer {
+  from { width: 0; }
+  to { width: 100%; }
+}
