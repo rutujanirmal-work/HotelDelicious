@@ -12,6 +12,9 @@ export function useSmoothScroll() {
       const [{ default: Lenis }] = await Promise.all([import('lenis'), import('lenis/dist/lenis.css')])
       if (cancelled) return
       lenis = new Lenis({ lerp: 0.09, anchors: true, autoRaf: true })
+      // Dev only: lets browser checks jump to an exact scroll position
+      // (Lenis pulls a plain window.scrollTo back to its own target).
+      if (import.meta.env.DEV) window.__lenis = lenis
     }
     if (document.readyState === 'complete') start()
     else window.addEventListener('load', start, { once: true })

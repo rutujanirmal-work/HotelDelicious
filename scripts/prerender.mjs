@@ -11,20 +11,21 @@ const { render } = await import(pathToFileURL(path.join(serverDir, 'entry-server
 
 let template = await readFile(path.join(dist, 'index.html'), 'utf8')
 
-// Inline the stylesheet.
+// Inline the stylesheet. Each version preloads the latin font files its hero
+// uses (see FONTS), so its text is drawn in the real font from the first
+// paint (no fallback-to-font swap shift).
 const cssLink = template.match(/<link rel="stylesheet"[^>]*href="([^"]+)"[^>]*>/)
+let css = ''
 if (cssLink) {
-  const css = await readFile(path.join(dist, cssLink[1]), 'utf8')
-  // Preload the three latin font files the hero uses, so the text is drawn
-  // in its real font from the first paint (no fallback-to-font swap shift).
-  const fonts = ['cormorant-latin-wght-normal', 'cormorant-latin-wght-italic', 'jost-latin-wght-normal']
+  css = await readFile(path.join(dist, cssLink[1]), 'utf8')
+  template = template.replace(cssLink[0], () => `<!-- font-preloads --><style>${css}</style>`)
+}
+const fontPreloads = (names) =>
+  names
     .map((name) => css.match(new RegExp(`/assets/${name}-[^)"']+\\.woff2`))?.[0])
     .filter(Boolean)
-  const preloads = fonts
     .map((href) => `<link rel="preload" as="font" type="font/woff2" href="${href}" crossorigin>`)
     .join('')
-  template = template.replace(cssLink[0], () => `${preloads}<style>${css}</style>`)
-}
 
 // The page is fully pre-rendered, so the app script is only needed for the
 // animations. Start it once the page has loaded, so it never competes with
@@ -38,10 +39,33 @@ if (appScript) {
   )
 }
 
-// Route → output file. "/" shows Version 1 for now (see HOME in AppRoutes).
+// Route → output file. "/" shows Version 1 for now (see PAGES in App.jsx).
 const ROUTES = {
   '/': 'index.html',
   '/v1': 'v1/index.html',
+  '/v2': 'v2/index.html',
+}
+
+const V1_FONTS = ['cormorant-latin-wght-normal', 'cormorant-latin-wght-italic', 'jost-latin-wght-normal']
+const V2_FONTS = ['fraunces-latin-wght-normal', 'fraunces-latin-wght-italic', 'manrope-latin-wght-normal']
+const FONTS = { '/': V1_FONTS, '/v1': V1_FONTS, '/v2': V2_FONTS }
+
+// index.html's <!-- route-head --> block (theme colour, description, title,
+// hero image preloads) is written for Version 1. Other versions swap it.
+// Keep the image srcset/sizes in step with that version's heroContent.js.
+const v2Preload = (name, widths, sizes, priority) =>
+  `<link rel="preload" as="image" href="/hero-v2/${name}-${widths.at(-1)}.webp" imagesrcset="${widths
+    .map((w) => `/hero-v2/${name}-${w}.webp ${w}w`)
+    .join(', ')}" imagesizes="${sizes}" fetchpriority="${priority}">`
+const HEADS = {
+  '/v2': [
+    '<meta name="theme-color" content="#fffdf8">',
+    '<meta name="description" content="Hotel Delicious: fresh, slow-cooked Indian food in Pune. Book a table, birthday or banquet in seconds on WhatsApp.">',
+    '<title>Hotel Delicious | Fresh Indian Kitchen · Book on WhatsApp</title>',
+    ...['tomato', 'butter', 'chicken-tikka', 'cream', 'red-chillies'].map((name) =>
+      v2Preload(name, [240, 420], '(max-width: 767px) 28vw, 15vw', 'high'),
+    ),
+  ].join(''),
 }
 
 // Each page lists every path that renders the same markup, so a server that
@@ -50,10 +74,10 @@ const rendered = Object.fromEntries(Object.keys(ROUTES).map((url) => [url, rende
 
 for (const [url, file] of Object.entries(ROUTES)) {
   const paths = Object.keys(ROUTES).filter((other) => rendered[other] === rendered[url])
-  const html = template.replace(
-    '<div id="root"></div>',
-    () => `<div id="root" data-paths="${paths.join(',')}">${rendered[url]}</div>`,
-  )
+  let html = template
+    .replace('<!-- font-preloads -->', () => fontPreloads(FONTS[url]))
+    .replace('<div id="root"></div>', () => `<div id="root" data-paths="${paths.join(',')}">${rendered[url]}</div>`)
+  if (HEADS[url]) html = html.replace(/<!-- route-head -->[\s\S]*?<!-- \/route-head -->/, () => HEADS[url])
   const out = path.join(dist, file)
   await mkdir(path.dirname(out), { recursive: true })
   await writeFile(out, html)

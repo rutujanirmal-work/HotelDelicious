@@ -3,6 +3,10 @@
 @import '@fontsource-variable/cormorant/wght.css';
 @import '@fontsource-variable/cormorant/wght-italic.css';
 @import '@fontsource-variable/jost/wght.css';
+/* Version 2 fonts (only downloaded on pages that use them) */
+@import '@fontsource-variable/fraunces/wght.css';
+@import '@fontsource-variable/fraunces/wght-italic.css';
+@import '@fontsource-variable/manrope/wght.css';
 
 @import 'tailwindcss';
 
@@ -87,6 +91,49 @@
 
   /* --- Wide letter spacing for uppercase labels --- */
   --tracking-label: 0.32em;
+
+  /* ========================================================================
+     VERSION 2 — "Fresh Kitchen" (white)
+     Ivory page, saffron as the primary, curry-leaf green as the secondary,
+     brass for fine lines, warm ink for text.
+     ======================================================================== */
+  --color-paper-50: #fffdf8; /* main page background */
+  --color-paper-100: #faf5ea; /* cards, chips */
+  --color-paper-200: #efe6d4; /* borders, dividers */
+
+  --color-saffron-300: #f4a85e;
+  --color-saffron-500: #e0761f; /* PRIMARY */
+  --color-saffron-700: #b35910; /* text on light backgrounds */
+
+  --color-leaf-500: #3f7a4d;
+  --color-leaf-700: #2f5d3a; /* SECONDARY */
+
+  --color-char-900: #1c1a17; /* headings */
+  --color-char-600: #5b544a; /* body text */
+  --color-char-400: #8f877a; /* captions */
+
+  --color-whatsapp: #25d366;
+
+  --font-fraunces: 'Fraunces Variable', 'Fraunces Fallback', Georgia, serif; /* V2 headings */
+  --font-manrope: 'Manrope Variable', 'Manrope Fallback', 'Segoe UI', system-ui, sans-serif; /* V2 body */
+}
+
+/* V2 fallback faces, sized close to the web fonts so the swap barely shifts */
+@font-face {
+  font-family: 'Fraunces Fallback';
+  src: local('Georgia');
+  size-adjust: 102%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: 'Manrope Fallback';
+  src: local('Segoe UI'), local('Arial');
+  size-adjust: 103%;
+  ascent-override: 103%;
+  descent-override: 29%;
+  line-gap-override: 0%;
 }
 
 @layer base {
@@ -111,6 +158,19 @@
   ::selection {
     background-color: var(--color-brass-500);
     color: var(--color-night-950);
+  }
+
+  /* Version 2 is a light page: the whole document follows it. */
+  html:has(.landing-v2),
+  html:has(.landing-v2) body {
+    color-scheme: light;
+    background-color: var(--color-paper-50);
+    color: var(--color-char-900);
+    font-family: var(--font-manrope);
+  }
+  .landing-v2 ::selection {
+    background-color: var(--color-saffron-500);
+    color: #fff;
   }
 }
 
@@ -244,4 +304,518 @@
 @keyframes occasion-timer {
   from { width: 0; }
   to { width: 100%; }
+}
+
+/* --------------------------------------------------------------------------
+   V2 hero, "Hawa me banti dish": everything is centred on one spot
+   (--cx, --cy) where the plate lands. Geometry lives in CSS so the first
+   frame is pre-rendered; JavaScript only writes each item's transform and
+   opacity (see flyTimeline.js).
+   Phone: the spot sits between the title and the buttons.
+   Desktop: the spot is the middle of the screen.
+   -------------------------------------------------------------------------- */
+.fly-scene {
+  --plate: min(74vw, 33svh);
+  --cx: 50vw;
+  --cy: 49svh;
+  --spread: 0.5; /* how far loose ingredients rest from the plate */
+  --ing: calc(var(--plate) * 0.31); /* base ingredient size */
+  --half-x: 50vw; /* off-screen starting points are in half-screens */
+  --half-y: 50svh;
+}
+@media (min-width: 768px) {
+  .fly-scene {
+    --plate: min(40vw, 44svh);
+    --cy: 50svh;
+    --spread: 0.92;
+    --ing: calc(var(--plate) * 0.33);
+  }
+}
+
+/* A square box centred on the spot; the image sits inside it. */
+.fly-item {
+  position: absolute;
+  left: calc(var(--cx) - var(--w) / 2);
+  top: calc(var(--cy) - var(--w) / 2);
+  width: var(--w);
+  height: var(--w);
+  will-change: transform, opacity;
+}
+.fly-item > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+.fly-plate {
+  --w: var(--plate);
+}
+.fly-ingredient {
+  --w: calc(var(--ing) * var(--size, 1));
+}
+
+/* Soft warm light where the plate lands */
+.fly-glow {
+  position: absolute;
+  left: calc(var(--cx) - var(--plate) * 1.2);
+  top: calc(var(--cy) - var(--plate) * 1.2);
+  width: calc(var(--plate) * 2.4);
+  height: calc(var(--plate) * 2.4);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(244 168 94 / 0.2), rgb(244 168 94 / 0.06) 60%, transparent);
+}
+
+/* The dish's name, huge and faint, behind the plate */
+.fly-name {
+  position: absolute;
+  inset-inline: 0;
+  top: var(--cy);
+  margin: 0;
+  translate: 0 -50%;
+  text-align: center;
+  font-family: var(--font-fraunces);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(3.5rem, 19vw, 15rem);
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  color: rgb(224 118 31 / 0.11);
+  will-change: transform, opacity;
+}
+@media (min-width: 768px) {
+  .fly-name {
+    white-space: nowrap;
+    font-size: clamp(5rem, 13vw, 15rem);
+  }
+}
+
+/* Loose ingredients drift gently while they float. Starts only once the
+   visitor interacts (an endless animation during load hurts the score). */
+.fly-live .fly-bob {
+  animation: fly-bob var(--bob, 5s) ease-in-out infinite alternate;
+}
+@keyframes fly-bob {
+  from { transform: translate3d(0, -4%, 0) rotate(-4deg); }
+  to { transform: translate3d(0, 4%, 0) rotate(4deg); }
+}
+
+/* The dish card under the plate fades up each time the dish changes */
+.dish-swap {
+  animation: dish-swap 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+@keyframes dish-swap {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fly-live .fly-bob,
+  .dish-swap { animation: none; }
+}
+
+/* --------------------------------------------------------------------------
+   V2 occasions, "Invitation cards". Mounting .inv-scene plays the opening:
+     0.00s  envelope slides up            1.25s  flap opens
+     0.90s  wax seal breaks               1.80s  invitation rises out
+     2.60s  envelope drops away, the invitation comes forward
+     3.00s  its text settles in
+   .inv-leave sends the previous invitation off to the left.
+   -------------------------------------------------------------------------- */
+.inv-stage {
+  --card-w: min(300px, 74vw);
+  --card-h: calc(var(--card-w) * 1.48);
+  --env-w: calc(var(--card-w) * 1.2);
+  --env-h: calc(var(--env-w) * 0.68);
+}
+.inv-backdrop {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(40rem 30rem at 72% 50%, rgb(244 168 94 / 0.16), transparent 70%),
+    radial-gradient(30rem 24rem at 10% 90%, rgb(63 122 77 / 0.06), transparent 70%);
+}
+.inv-scene {
+  position: absolute;
+  inset: 0;
+}
+
+/* The fan of other invitations */
+.inv-fan-card {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: calc(var(--card-w) * 0.62);
+  aspect-ratio: 4 / 5;
+  padding: 6px;
+  background: #fffdf8;
+  border-radius: 3px;
+  box-shadow: 0 24px 40px -24px rgb(28 26 23 / 0.45);
+  transform: translate(var(--x), var(--y)) rotate(var(--r));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s;
+  cursor: pointer;
+}
+.inv-fan-card:hover {
+  transform: translate(var(--x), calc(var(--y) - 6%)) rotate(var(--r));
+  box-shadow: 0 30px 50px -24px rgb(28 26 23 / 0.55);
+}
+.inv-fan-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: saturate(0.8) brightness(1.02);
+}
+
+/* The envelope */
+.inv-env {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  translate: 0 12%;
+  width: var(--env-w);
+  height: var(--env-h);
+  perspective: 1100px;
+  z-index: 2;
+  animation:
+    inv-env-in 0.75s cubic-bezier(0.22, 1, 0.36, 1) both,
+    inv-env-out 0.65s cubic-bezier(0.55, 0, 0.75, 0.2) 2.65s forwards;
+}
+@keyframes inv-env-in {
+  from { opacity: 0; transform: translate3d(0, 45%, 0) rotate(-4deg); }
+}
+@keyframes inv-env-out {
+  to { opacity: 0; transform: translate3d(0, 55%, 0) rotate(3deg) scale(0.94); }
+}
+.inv-env-back {
+  position: absolute;
+  inset: 0;
+  border-radius: 6px;
+  background:
+    repeating-linear-gradient(135deg, rgb(224 118 31 / 0.1) 0 6px, transparent 6px 14px),
+    linear-gradient(#f1e2c4, #e9d6b2);
+  box-shadow: 0 40px 70px -36px rgb(28 26 23 / 0.5);
+}
+.inv-env-pocket {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  border-radius: 6px;
+  clip-path: polygon(0 34%, 50% 70%, 100% 34%, 100% 100%, 0 100%);
+  background: linear-gradient(to top, #f2e4c8, #f9f0de 70%);
+}
+.inv-env-flap {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 58%;
+  z-index: 3;
+  transform-origin: top;
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  background: linear-gradient(#efdfc0, #f6ead2);
+  animation: inv-flap 0.6s cubic-bezier(0.4, 0, 0.2, 1) 1.25s forwards;
+}
+@keyframes inv-flap {
+  0%, 49% { z-index: 3; }
+  50% { z-index: 0; }
+  to { z-index: 0; transform: rotateX(180deg); }
+}
+.inv-env-seal {
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  z-index: 4;
+  width: 72px;
+  translate: -50% -50%;
+  filter: drop-shadow(0 6px 8px rgb(122 58 10 / 0.35));
+  animation: inv-seal 0.5s cubic-bezier(0.5, 0, 0.75, 0) 0.9s forwards;
+}
+@keyframes inv-seal {
+  30% { transform: scale(1.14) rotate(-6deg); }
+  to { opacity: 0; transform: scale(0.3) rotate(25deg); }
+}
+/* The invitation's top, rising out of the envelope */
+.inv-peek-clip {
+  position: absolute;
+  left: 8%;
+  right: 8%;
+  top: -70%;
+  height: 170%;
+  z-index: 1;
+  overflow: hidden;
+}
+.inv-peek {
+  position: absolute;
+  inset-inline: 0;
+  top: 85%;
+  height: 56%;
+  padding: 9% 12% 0;
+  background: #fffdf8;
+  border-radius: 3px 3px 0 0;
+  animation: inv-peek 0.85s cubic-bezier(0.22, 1, 0.36, 1) 1.8s forwards;
+}
+.inv-peek img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  border-radius: 999px 999px 0 0;
+}
+@keyframes inv-peek {
+  to { transform: translate3d(0, -137%, 0); }
+}
+
+/* The invitation */
+.inv-card {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  z-index: 3;
+  width: var(--card-w);
+  height: var(--card-h);
+  border-radius: 4px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, #fffefb, #fbf5e9);
+  box-shadow:
+    0 60px 90px -45px rgb(28 26 23 / 0.5),
+    0 0 0 1px rgb(168 119 31 / 0.12);
+  animation: inv-card 0.85s cubic-bezier(0.22, 1, 0.36, 1) 2.6s both;
+}
+@keyframes inv-card {
+  from { opacity: 0; transform: translate3d(0, -10%, 0) scale(0.82); }
+}
+.inv-card-frame {
+  position: absolute;
+  inset: 9px;
+  border: 1.5px solid transparent;
+  border-radius: 2px;
+  background:
+    linear-gradient(#fffdf8, #fcf7ec) padding-box,
+    linear-gradient(135deg, #a8771f, #f3d48b 28%, #b8862b 48%, #f6e2a8 70%, #a8771f) border-box;
+}
+.inv-card-frame::after {
+  content: '';
+  position: absolute;
+  inset: 4px;
+  border: 1px solid rgb(168 119 31 / 0.28);
+}
+.inv-arch {
+  width: 76%;
+  aspect-ratio: 10 / 8.4;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 999px 999px 6px 6px;
+  outline: 1px solid rgb(168 119 31 / 0.45);
+  outline-offset: 4px;
+}
+.inv-arch img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.inv-card-seal {
+  position: relative;
+  width: 44px;
+  margin-top: -22px;
+  filter: drop-shadow(0 4px 6px rgb(122 58 10 / 0.35));
+}
+.inv-rise {
+  animation: inv-rise 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(3s + var(--d, 0s));
+}
+.inv-rise:nth-child(4) { --d: 0.07s; }
+.inv-rise:nth-child(5) { --d: 0.14s; }
+.inv-rise:nth-child(6) { --d: 0.2s; }
+.inv-rise:nth-child(7) { --d: 0.26s; }
+@keyframes inv-rise {
+  from { opacity: 0; transform: translate3d(0, 8px, 0); }
+}
+
+/* The previous invitation flies off to the left */
+.inv-leave .inv-card {
+  z-index: 4;
+  animation: inv-leave 0.65s cubic-bezier(0.55, 0, 0.75, 0.2) forwards;
+}
+.inv-leave .inv-rise { animation: none; }
+@keyframes inv-leave {
+  to { opacity: 0; transform: translate3d(-55%, 12%, 0) rotate(-14deg) scale(0.7); }
+}
+
+/* The list's progress line */
+.inv-timer {
+  animation: inv-timer linear both;
+}
+@keyframes inv-timer {
+  from { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .inv-env { display: none; }
+  .inv-card, .inv-rise, .inv-timer, .inv-leave .inv-card { animation: none; }
+  .inv-leave { display: none; }
+}
+
+/* --------------------------------------------------------------------------
+   V2 menu: each plate sits half out of its card and turns a little on hover;
+   the cards rise in one after another when the tab changes.
+   -------------------------------------------------------------------------- */
+.menu-card {
+  --plate-w: min(36vw, 190px);
+  animation: menu-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 70ms);
+}
+@keyframes menu-in {
+  from { opacity: 0; transform: translate3d(0, 24px, 0); }
+}
+.menu-plate {
+  position: absolute;
+  top: calc(var(--plate-w) * -0.42);
+  left: 50%;
+  width: var(--plate-w);
+  aspect-ratio: 1;
+  margin-left: calc(var(--plate-w) / -2);
+  border-radius: 50%;
+  filter: drop-shadow(0 18px 18px rgb(28 26 23 / 0.22));
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.menu-card:hover .menu-plate {
+  transform: translate3d(0, -6px, 0) rotate(14deg);
+}
+@media (prefers-reduced-motion: reduce) {
+  .menu-card { animation: none; }
+  .menu-plate { transition: none; }
+}
+
+/* --------------------------------------------------------------------------
+   V2 signature dishes, "Spotlight": a warm light falls on the dark stage; the
+   chosen photo fades up while slowly settling, its story rises in, and a thin
+   saffron line under its name runs out the time until the next dish.
+   -------------------------------------------------------------------------- */
+.spot::before {
+  content: '';
+  position: absolute;
+  inset: -20% -10% auto auto;
+  width: 70%;
+  aspect-ratio: 1;
+  background: radial-gradient(circle, rgb(224 118 31 / 0.16), transparent 65%);
+  pointer-events: none;
+}
+.spot-frame {
+  box-shadow: 0 50px 90px -40px rgb(0 0 0 / 0.8), 0 0 0 1px rgb(255 255 255 / 0.06);
+}
+.spot-photo {
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity 0.9s ease, transform 6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.spot-photo.is-on {
+  opacity: 1;
+  transform: scale(1);
+}
+.spot-copy > * {
+  animation: menu-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.spot-copy > :nth-child(2) { animation-delay: 70ms; }
+.spot-copy > :nth-child(3) { animation-delay: 140ms; }
+.spot-copy > :nth-child(4) { animation-delay: 210ms; }
+.spot-timer {
+  transform-origin: left;
+  animation: spot-timer var(--spot-ms) linear both;
+}
+@keyframes spot-timer {
+  from { transform: scaleX(0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spot-photo { transition: opacity 0.3s; transform: none; }
+  .spot-copy > *, .spot-timer { animation: none; }
+}
+
+/* --------------------------------------------------------------------------
+   V2 banquets, "Bento gallery": photo tiles and number tiles of different
+   sizes on one grid, placed by grid-area. On wide screens the whole wall
+   fits the screen height; the tiles rise in one after another.
+   -------------------------------------------------------------------------- */
+.bento {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 1fr;
+  grid-auto-rows: 132px;
+  grid-template-areas:
+    'stage stage'
+    'stage stage'
+    'dining guests'
+    'dining decor'
+    'lawn lawn'
+    'halls parking';
+}
+@media (min-width: 640px) {
+  .bento { grid-auto-rows: 170px; gap: 12px; }
+}
+@media (min-width: 1024px) {
+  .bento {
+    grid-template-columns: 2fr 2fr 1.15fr 1.15fr;
+    grid-template-rows: repeat(3, minmax(0, 1fr));
+    grid-auto-rows: auto;
+    height: min(520px, calc(100svh - 280px));
+    min-height: 420px;
+    grid-template-areas:
+      'stage stage dining guests'
+      'stage stage dining decor'
+      'halls lawn lawn parking';
+  }
+}
+.bento-tile {
+  min-height: 0;
+  animation: menu-in 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i) * 60ms);
+}
+@media (prefers-reduced-motion: reduce) {
+  .bento-tile { animation: none; }
+}
+
+/* --------------------------------------------------------------------------
+   V2 reviews, "Review wall": each column holds its reviews twice and slides
+   up by half its height, so it loops without a seam; the top and bottom
+   edges fade out. Runs only while on screen (.rv-live); hover holds it.
+   -------------------------------------------------------------------------- */
+.rv-wall {
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 88%, transparent);
+}
+.rv-track {
+  animation: rv-up var(--rv-time) linear infinite paused;
+}
+@keyframes rv-up {
+  to { transform: translate3d(0, -50%, 0); }
+}
+.rv-live .rv-track { animation-play-state: running; }
+.rv-live .rv-col:hover .rv-track { animation-play-state: paused; }
+.rv-bar {
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rv-live .rv-bar { transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .rv-wall { mask-image: none; }
+  .rv-col { overflow-y: auto; }
+  .rv-track { animation: none; }
+  .rv-bar { transition: none; transform: none; }
+}
+
+/* --------------------------------------------------------------------------
+   V2 closing banner: the night photo drifts in very slowly, as if the
+   camera were settling on the table; the words rise in once.
+   -------------------------------------------------------------------------- */
+.closing-photo {
+  animation: closing-drift 18s ease-out both;
+}
+@keyframes closing-drift {
+  from { transform: scale(1.1); }
+}
+.closing-copy > * {
+  animation: menu-in 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.closing-copy > :nth-child(2) { animation-delay: 90ms; }
+.closing-copy > :nth-child(3) { animation-delay: 180ms; }
+.closing-copy > :nth-child(4) { animation-delay: 240ms; }
+.closing-copy > :nth-child(5) { animation-delay: 300ms; }
+@media (prefers-reduced-motion: reduce) {
+  .closing-photo, .closing-copy > * { animation: none; }
 }
