@@ -42,6 +42,6 @@ export const FOOTER = {
     { label: 'Banquets', href: `#${SECTION_IDS.banquets}` },
     { label: 'Reviews', href: `#${SECTION_IDS.reviews}` },
   ],
-  copyright: `© ${new Date().getFullYear()} Hotel Delicious`,
+  copyright: `© ${new Date().getFullYear()} Hotel Delicious. Demo website.`,
   builtBy: 'Website by',
 }

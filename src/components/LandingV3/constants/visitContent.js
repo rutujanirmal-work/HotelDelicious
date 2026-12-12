@@ -47,6 +47,6 @@ export const FOOTER = {
   explore: 'Explore',
   visit: 'Visit',
   contact: 'Contact',
-  rights: (year) => `© ${year} Hotel Delicious. A demo website.`,
-  builtBy: 'Built by',
+  rights: (year) => `© ${year} Hotel Delicious. Demo website.`,
+  builtBy: 'Website by',
 }
