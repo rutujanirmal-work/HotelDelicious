@@ -44,11 +44,13 @@ const ROUTES = {
   '/': 'index.html',
   '/v1': 'v1/index.html',
   '/v2': 'v2/index.html',
+  '/v3': 'v3/index.html',
 }
 
 const V1_FONTS = ['cormorant-latin-wght-normal', 'cormorant-latin-wght-italic', 'jost-latin-wght-normal']
 const V2_FONTS = ['fraunces-latin-wght-normal', 'fraunces-latin-wght-italic', 'manrope-latin-wght-normal']
-const FONTS = { '/': V1_FONTS, '/v1': V1_FONTS, '/v2': V2_FONTS }
+const V3_FONTS = ['playfair-display-latin-wght-normal', 'playfair-display-latin-wght-italic', 'dm-sans-latin-wght-normal']
+const FONTS = { '/': V1_FONTS, '/v1': V1_FONTS, '/v2': V2_FONTS, '/v3': V3_FONTS }
 
 // index.html's <!-- route-head --> block (theme colour, description, title,
 // hero image preloads) is written for Version 1. Other versions swap it.
@@ -57,7 +59,19 @@ const v2Preload = (name, widths, sizes, priority) =>
   `<link rel="preload" as="image" href="/hero-v2/${name}-${widths.at(-1)}.webp" imagesrcset="${widths
     .map((w) => `/hero-v2/${name}-${w}.webp ${w}w`)
     .join(', ')}" imagesizes="${sizes}" fetchpriority="${priority}">`
+// Version 3: only the first close-up is preloaded, the 3:4 slice on phones
+// and the wide photo elsewhere (see LandingV3/constants/heroContent.js).
+const v3Set = (name, suffix, widths) => widths.map((w) => `/hero-v3/${name}${suffix}-${w}.webp ${w}w`).join(', ')
+const v3Shot = (name) =>
+  `<link rel="preload" as="image" media="(max-width: 767px)" imagesrcset="${v3Set(name, '-tall', [480, 720])}" imagesizes="100vw" fetchpriority="high">` +
+  `<link rel="preload" as="image" media="(min-width: 768px)" imagesrcset="${v3Set(name, '', [828, 1280, 1672])}" imagesizes="100vw" fetchpriority="high">`
 const HEADS = {
+  '/v3': [
+    '<meta name="theme-color" content="#ffffff">',
+    '<meta name="description" content="Hotel Delicious, Pune: dum biryani, butter chicken, tandoori and more, cooked fresh. Book a table on WhatsApp.">',
+    '<title>Hotel Delicious | Food You Can Almost Smell</title>',
+    v3Shot('paneer-tikka'),
+  ].join(''),
   '/v2': [
     '<meta name="theme-color" content="#fffdf8">',
     '<meta name="description" content="Hotel Delicious: fresh, slow-cooked Indian food in Pune. Book a table, birthday or banquet in seconds on WhatsApp.">',

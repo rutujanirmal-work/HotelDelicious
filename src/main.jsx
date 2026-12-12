@@ -10,6 +10,7 @@ const PAGES = {
   '/': () => import('./components/LandingV1/LandingV1'),
   '/v1': () => import('./components/LandingV1/LandingV1'),
   '/v2': () => import('./components/LandingV2/LandingV2'),
+  '/v3': () => import('./components/LandingV3/LandingV3'),
 }
 
 const root = document.getElementById('root')
