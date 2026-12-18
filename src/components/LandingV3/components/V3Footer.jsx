@@ -4,8 +4,8 @@ import { FOOTER, VISIT_ADDRESS, VISIT_HOURS, VISIT_HOURS_NOTE } from '../constan
 const YEAR = new Date().getFullYear()
 
 const LINKS = [
-  { label: 'Occasions', href: `#${SECTION_IDS.occasions}` },
   { label: 'Menu', href: `#${SECTION_IDS.menu}` },
+  { label: 'Occasions', href: `#${SECTION_IDS.occasions}` },
   { label: 'Signature dishes', href: `#${SECTION_IDS.specials}` },
   { label: 'Our story', href: '#story' },
   { label: 'Banquets', href: `#${SECTION_IDS.banquets}` },

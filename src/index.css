@@ -316,11 +316,69 @@
   height: calc(var(--dish) * 0.55);
 }
 
-/* Text column: stops before the dish in the spotlight (desktop). */
+/* Text column: stops before the dish in the spotlight (desktop), and on
+   wide screens before the dish's label too. */
 @media (min-width: 768px) {
   .turning-text {
-    max-width: min(640px, calc(var(--spot-x) - var(--dish) / 2 - 64px - max(0px, (100vw - 80rem) / 2)));
+    max-width: min(560px, calc(var(--spot-x) - var(--dish) / 2 - 64px - max(0px, (100vw - 80rem) / 2)));
   }
+}
+@media (min-width: 1280px) {
+  .turning-text {
+    max-width: min(520px, calc(var(--spot-x) - var(--dish) / 2 - var(--tag-w) - 72px - max(0px, (100vw - 80rem) / 2)));
+  }
+}
+
+/* The label of the dish in the spotlight: name, price and facts, right
+   beside the plate. Phones and laptops: just above the dish. Wide screens:
+   to its left, joined to the plate by a short brass line. */
+.turning-stage { --tag-w: min(264px, 80vw); }
+.turning-tag {
+  position: absolute;
+  z-index: 1;
+  width: var(--tag-w);
+  left: calc(var(--spot-x) - var(--tag-w) / 2);
+  /* On phones it overlaps the top of the plate a little, to leave room
+     for the text above. */
+  bottom: calc(100svh - var(--spot-y) + var(--dish) * 0.25);
+}
+@media (min-width: 768px) {
+  .turning-tag { left: calc(var(--spot-x) - var(--dish) * 0.62); bottom: calc(100svh - var(--spot-y) + var(--dish) / 2 - 2px); }
+}
+@media (min-width: 1280px) {
+  .turning-tag {
+    left: calc(var(--spot-x) - var(--dish) / 2 - var(--tag-w) - 34px);
+    bottom: auto;
+    top: calc(var(--spot-y) - 64px);
+  }
+  .turning-tag::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    right: -38px;
+    width: 34px;
+    height: 1px;
+    background: linear-gradient(90deg, rgb(201 154 75 / 0.7), rgb(201 154 75 / 0.15));
+  }
+  .turning-tag::before {
+    content: '';
+    position: absolute;
+    top: calc(50% - 3px);
+    right: -41px;
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--color-brass-300);
+    box-shadow: 0 0 10px rgb(232 196 126 / 0.8);
+  }
+}
+.turning-tag-card {
+  padding: 12px 16px 14px;
+  border: 1px solid rgb(201 154 75 / 0.35);
+  border-radius: 14px;
+  background: rgb(35 11 16 / 0.72);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 18px 40px -18px rgb(0 0 0 / 0.7);
 }
 
 /* Sideways swipe rows (phone) without a visible scrollbar */
@@ -1597,8 +1655,7 @@ h1.cu-copy { animation-delay: 80ms; }
 /* --- What's on "Chalk ka Board": the week written in chalk -------------- */
 /* Desktop: the board on the left, the heading and the pinned photo of the
    circled event on the right. Phones: heading, board, photo.
-   [data-written] on .wo-layout writes the chalk (each piece has --d delay
-   and --t duration); without it the board is wiped at once. [data-done]
+   The week is already written on the board; [data-live] (on screen)
    turns on the circling of one event at a time. */
 .wo-layout {
   display: grid;
@@ -1671,14 +1728,7 @@ h1.cu-copy { animation-delay: 80ms; }
 
 /* Chalk writing: revealed left to right, as if written. */
 .wo-writing { filter: url(#wo-chalk); font-family: var(--font-hand); color: rgb(255 255 255 / 0.92); }
-.wo-chalk {
-  display: inline-block;
-  clip-path: inset(-20% 100% -20% 0);
-}
-.wo-layout[data-written] .wo-chalk {
-  clip-path: inset(-20% -6% -20% 0);
-  transition: clip-path var(--t) linear var(--d);
-}
+.wo-chalk { display: inline-block; }
 .wo-title { font-size: clamp(26px, 4.6svh, 44px); font-weight: 600; line-height: 1.1; }
 .wo-underline { display: block; width: min(70%, 360px); height: 12px; margin-top: 2px; }
 .wo-underline path, .wo-doodle *, .wo-ring path {
@@ -1687,19 +1737,14 @@ h1.cu-copy { animation-delay: 80ms; }
   stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+/* The ring is drawn around the circled event (pathLength 1). */
+.wo-ring path {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
   opacity: 0; /* a round cap would show a dot before the stroke is drawn */
 }
 .wo-underline { color: rgb(255 255 255 / 0.7); }
-.wo-layout[data-written] .wo-underline path,
-.wo-layout[data-written] .wo-doodle * {
-  stroke-dashoffset: 0;
-  opacity: 1;
-  transition: stroke-dashoffset var(--t) ease-out var(--d), opacity 0s linear var(--d);
-}
-/* Inherit the doodle's timing down to its strokes. */
-.wo-doodle * { --d: inherit; --t: inherit; }
 
 .wo-rows { margin-top: clamp(8px, 2svh, 20px); }
 .wo-row {
@@ -1732,7 +1777,7 @@ li:last-child > .wo-row { border-bottom: 0; }
   pointer-events: none;
 }
 .wo-ring path { stroke-width: 2.4; transition: stroke-dashoffset 150ms ease, opacity 0s linear 150ms; }
-.wo-layout[data-done] .wo-row.is-on .wo-ring path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 700ms ease-out; }
+.wo-layout[data-live] .wo-row.is-on .wo-ring path { stroke-dashoffset: 0; opacity: 1; transition: stroke-dashoffset 700ms ease-out; }
 .wo-row:hover .wo-name { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
 
 @media (max-width: 639px) {
@@ -1793,130 +1838,9 @@ li:last-child > .wo-row { border-bottom: 0; }
 @media (min-width: 1024px) { .wo-detail { text-align: left; } }
 
 @media (prefers-reduced-motion: reduce) {
-  .wo-layout .wo-chalk { clip-path: none !important; transition: none !important; }
-  .wo-layout .wo-underline path, .wo-layout .wo-doodle * { stroke-dashoffset: 0 !important; opacity: 1 !important; transition: none !important; }
+  .wo-ring path { transition: none !important; }
 }
 
-/* --- Reviews "3D Drum": guest reviews round a turning cylinder ---------- */
-/* The cards stand round the ring (rotateY by their index, pushed out by the
-   radius); the ring itself is pushed back by the radius and turned by --a,
-   which ReviewsDrum.jsx sets every frame. Radius for nine cards:
-   card width / (2 tan 20°) plus a gap. */
-.rv-stage {
-  --cw: 210px;
-  --ch: 330px;
-  --r: calc(var(--cw) * 1.374 + 56px);
-  position: relative;
-  width: 100%;
-  height: calc(var(--ch) + 48px);
-  margin-top: 18px;
-  perspective: 1500px;
-  perspective-origin: 50% 35%;
-  touch-action: pan-y;
-  cursor: grab;
-  user-select: none;
-}
-.rv-stage:active { cursor: grabbing; }
-@media (min-width: 1024px) {
-  .rv-stage {
-    --cw: clamp(220px, 17vw, 290px);
-    --ch: clamp(290px, calc(100svh - 300px), 420px);
-    margin-top: clamp(10px, 2svh, 24px);
-  }
-}
-.rv-ring {
-  position: absolute;
-  inset: 0;
-  transform-style: preserve-3d;
-  transform: translateZ(calc(var(--r) * -1)) rotateX(-5deg) rotateY(calc(var(--a, 0) * 1deg));
-}
-.rv-card {
-  position: absolute;
-  left: 50%;
-  top: 8px;
-  width: var(--cw);
-  height: var(--ch);
-  margin-left: calc(var(--cw) / -2);
-  transform-style: preserve-3d;
-  transform: rotateY(calc(var(--i) * var(--step))) translateZ(var(--r));
-}
-.rv-face, .rv-back {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 18px;
-  backface-visibility: hidden;
-  box-shadow: 0 0 0 1px rgb(20 19 17 / 0.07), 0 26px 40px -24px rgb(20 19 17 / 0.45);
-}
-.rv-face { display: flex; flex-direction: column; background: #fff; }
-/* Fades the cards turning away (--shade is set from ReviewsDrum.jsx). */
-.rv-face::after { content: ''; position: absolute; inset: 0; background: rgb(255 255 255 / var(--shade, 0)); pointer-events: none; }
-.rv-back {
-  display: grid;
-  place-items: center;
-  transform: rotateY(180deg);
-  background: linear-gradient(160deg, #f7f6f3, #efede9);
-  font-size: 20px;
-  color: rgb(20 19 17 / 0.35);
-}
-.rv-back em { color: rgb(226 83 37 / 0.45); }
-.rv-photo { position: relative; flex: none; height: 40%; overflow: hidden; background: var(--color-snow-100); }
-.rv-photo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
-.rv-tag {
-  position: absolute;
-  left: 12px;
-  bottom: 10px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.92);
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-ink-900);
-}
-.rv-body { display: flex; flex: 1; min-height: 0; flex-direction: column; padding: 14px 16px 14px; }
-.rv-stars { display: flex; gap: 2px; }
-.rv-stars svg { width: 15px; height: 15px; fill: var(--color-snow-200); }
-.rv-stars svg.is-on { fill: #f2b01e; }
-.rv-text {
-  display: -webkit-box;
-  margin-top: 8px;
-  overflow: hidden;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6;
-  font-size: 13.5px;
-  line-height: 1.5;
-  color: var(--color-ink-600);
-}
-@media (min-width: 1024px) {
-  .rv-text { font-size: clamp(13px, 0.95vw, 15px); }
-}
-.rv-who { display: flex; align-items: center; gap: 10px; margin-top: auto; padding-top: 10px; font-size: 12.5px; line-height: 1.3; }
-.rv-avatar {
-  display: grid;
-  flex: none;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 999px;
-  background: var(--color-chilli-500);
-  font-size: 12px;
-  font-weight: 700;
-  color: #fff;
-}
-.rv-arrow {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  border-radius: 999px;
-  border: 1px solid var(--color-snow-200);
-  color: var(--color-ink-900);
-  transition: background-color 200ms ease, border-color 200ms ease;
-}
-.rv-arrow:hover { background: var(--color-snow-100); border-color: var(--color-ink-400); }
-.rv-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
 /* --- Booking: what to know on the left, the form on the right ---------- */
 .bk-layout {
@@ -2151,3 +2075,158 @@ li:last-child > .wo-row { border-bottom: 0; }
 .vf-two { grid-template-columns: 1fr 1fr; column-gap: 20px; }
 .vf-links a { color: var(--color-ink-900); transition: color 200ms ease; }
 .vf-links a:hover { color: var(--color-chilli-700); }
+
+/* --- Reviews "Rassi pe Polaroid": guest reviews pegged on a line -------- */
+/* A sagging line across the section; --fit polaroids hang on it at a time
+   (4 / 2 / 1). Each slot sits at --slot along the line and hangs from the
+   line's depth there (--dip, from ReviewsLine.jsx), so sliding to the next
+   ones moves the cards along the curve. The swing wrapper sways forever;
+   the card itself takes the tug (--tug) and springs back. */
+.hl-stage {
+  --cw: 236px;
+  position: relative;
+  width: min(100%, 1240px);
+  height: calc(var(--cw) + 196px);
+  margin-top: 14px;
+}
+@media (min-width: 1024px) {
+  .hl-stage { --cw: clamp(170px, min(15.5vw, calc(100svh - 480px)), 246px); width: min(88vw, 1240px); margin-top: clamp(8px, 2svh, 22px); }
+}
+.hl-rope { position: absolute; left: -3%; top: 0; width: 106%; height: 80px; overflow: visible; }
+.hl-rope path { fill: none; stroke: #3a2f27; stroke-width: 1.6; }
+.hl-nail { position: absolute; top: 9px; width: 10px; height: 10px; border-radius: 999px; background: #3a2f27; }
+.hl-nail-l { left: -3%; }
+.hl-nail-r { right: -3%; }
+
+.hl-track { position: absolute; inset: 0; }
+.hl-slot {
+  position: absolute;
+  left: calc(var(--slot) * 100% / var(--fit));
+  top: calc(var(--dip) - 2px);
+  width: calc(100% / var(--fit));
+  display: flex;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: left 800ms var(--ease-luxe), top 800ms var(--ease-luxe), opacity 500ms ease, visibility 0s linear 800ms;
+}
+.hl-slot.is-shown { opacity: 1; visibility: visible; transition: left 800ms var(--ease-luxe), top 800ms var(--ease-luxe), opacity 500ms ease 150ms; }
+
+.hl-swing {
+  transform-origin: 50% 0;
+  rotate: var(--tilt);
+  animation: hl-sway calc(2.6s + var(--i) * 0.27s) ease-in-out infinite alternate;
+}
+@keyframes hl-sway {
+  from { rotate: calc(var(--tilt) - 1.6deg); }
+  to { rotate: calc(var(--tilt) + 1.6deg); }
+}
+.hl-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: var(--cw);
+  padding: 10px 10px 14px;
+  background: #fff;
+  text-align: left;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  transform-origin: 50% 0;
+  transform: rotate(var(--tug, 0deg));
+  transition: transform 1100ms cubic-bezier(0.25, 1.9, 0.45, 1), box-shadow 250ms ease;
+  box-shadow: 0 0 0 1px rgb(20 19 17 / 0.06), 0 18px 30px -16px rgb(20 19 17 / 0.35);
+}
+.hl-card.is-tugged { cursor: grabbing; transition: transform 80ms linear; }
+.hl-card:hover { box-shadow: 0 0 0 1px rgb(20 19 17 / 0.08), 0 26px 40px -18px rgb(20 19 17 / 0.42); }
+.hl-card:focus-visible { outline: 2px solid var(--color-ink-900); outline-offset: 4px; }
+.hl-peg {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -14px;
+  width: 13px;
+  height: 30px;
+  translate: -50% 0;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #c8452a, #e0573a 50%, #c8452a);
+  box-shadow: 0 2px 3px rgb(20 19 17 / 0.25);
+}
+.hl-peg::after { content: ''; position: absolute; left: 2px; right: 2px; top: 13px; height: 2px; background: rgb(0 0 0 / 0.25); }
+.hl-photo { display: block; aspect-ratio: 1; overflow: hidden; background: var(--color-snow-100); }
+.hl-photo img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+.hl-quote {
+  display: -webkit-box;
+  margin-top: 10px;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-family: var(--font-hand);
+  font-size: clamp(17px, calc(var(--cw) * 0.085), 21px);
+  line-height: 1.2;
+  color: var(--color-ink-900);
+}
+.hl-name { margin-top: 8px; font-size: 13px; font-weight: 700; color: var(--color-ink-900); }
+.hl-role { font-size: 12px; color: var(--color-ink-400); }
+
+.hl-arrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid var(--color-snow-200);
+  color: var(--color-ink-900);
+  transition: background-color 200ms ease, border-color 200ms ease, opacity 200ms ease;
+}
+.hl-arrow:hover:not(:disabled) { background: var(--color-snow-100); border-color: var(--color-ink-400); }
+.hl-arrow:disabled { opacity: 0.35; cursor: not-allowed; }
+.hl-arrow svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* The full card */
+.hl-dialog {
+  width: min(92vw, 720px);
+  max-height: 90svh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: visible;
+}
+.hl-dialog::backdrop { background: rgb(20 19 17 / 0.55); backdrop-filter: blur(4px); }
+.hl-full {
+  position: relative;
+  display: grid;
+  gap: 18px;
+  padding: 14px 14px 22px;
+  background: #fff;
+  box-shadow: 0 40px 80px -30px rgb(0 0 0 / 0.5);
+  animation: hl-open 450ms cubic-bezier(0.34, 1.4, 0.64, 1) both;
+}
+@media (min-width: 640px) { .hl-full { grid-template-columns: 1fr 1.1fr; align-items: center; padding: 16px 28px 16px 16px; } }
+@keyframes hl-open { from { opacity: 0; transform: translateY(24px) rotate(-3deg) scale(0.9); } }
+.hl-full-photo { width: 100%; aspect-ratio: 1; object-fit: cover; }
+.hl-full-body { padding: 0 6px; }
+.hl-stars { font-size: 16px; letter-spacing: 2px; color: #f2b01e; }
+.hl-stars > span { color: var(--color-snow-200); }
+.hl-full-quote { margin-top: 10px; font-family: var(--font-hand); font-size: clamp(22px, 3vw, 28px); line-height: 1.25; color: var(--color-ink-900); }
+.hl-close {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  background: var(--color-ink-900);
+  font-size: 22px;
+  line-height: 1;
+  color: #fff;
+}
+@media (max-width: 639px) { .hl-close { top: 8px; right: 8px; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .hl-swing { animation: none; }
+  .hl-slot, .hl-card, .hl-full { transition: none; animation: none; }
+}

@@ -2,8 +2,8 @@ import { useEffect, useState } from 'react'
 import { SECTION_IDS, SITE, whatsappLink } from '../../common/constants/siteInfo'
 
 const LINKS = [
-  { label: 'Occasions', href: `#${SECTION_IDS.occasions}` },
   { label: 'Menu', href: `#${SECTION_IDS.menu}` },
+  { label: 'Occasions', href: `#${SECTION_IDS.occasions}` },
   { label: 'Signature', href: `#${SECTION_IDS.specials}` },
   { label: 'Banquets', href: `#${SECTION_IDS.banquets}` },
   { label: 'Reviews', href: `#${SECTION_IDS.reviews}` },

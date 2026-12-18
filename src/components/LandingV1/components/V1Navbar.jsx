@@ -41,7 +41,7 @@ function V1Navbar() {
             <li key={link.href}>
               <a
                 href={link.href}
-                className="text-xs font-medium uppercase tracking-[0.22em] text-cream-300 transition-colors hover:text-brass-300"
+                className="text-[0.95rem] font-medium tracking-wide text-cream-300 transition-colors hover:text-brass-300"
               >
                 {link.label}
               </a>
@@ -54,7 +54,7 @@ function V1Navbar() {
           target="_blank"
           rel="noreferrer"
           aria-label={`Reserve a table at ${SITE.name} on WhatsApp`}
-          className="rounded-full border border-brass-500/60 px-4 py-2 text-xs font-medium uppercase tracking-[0.18em] text-brass-300 transition-colors hover:bg-brass-500 hover:text-night-950 sm:px-5"
+          className="rounded-full border border-brass-500/60 px-4 py-2 text-sm font-medium tracking-wide text-brass-300 transition-colors hover:bg-brass-500 hover:text-night-950 sm:px-5"
         >
           Reserve
         </a>

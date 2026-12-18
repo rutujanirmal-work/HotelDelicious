@@ -1,13 +1,11 @@
-// "Reviews" content: guests' reviews on the 3D drum. Each card shows the
-// occasion the guest celebrated, reusing the square occasion photos
+// "Reviews" content: guests' reviews, pinned as polaroids on a line. Each
+// card shows the occasion the guest celebrated, reusing the square occasion photos
 // (src/assets/landing-v3/occasions/<id>-360.webp).
 // DEMO: names, ratings, counts and every review are placeholders until the
 // client shares real ones.
 
 const FILES = import.meta.glob('../../../assets/landing-v3/occasions/*-360.webp', { eager: true, import: 'default' })
 const photo = (id) => FILES[`../../../assets/landing-v3/occasions/${id}-360.webp`]
-
-export const REVIEWS_STEP_DEG_PER_S = 7 // how fast the drum turns on its own
 
 export const REVIEWS_INTRO = {
   eyebrow: 'Reviews',
@@ -17,8 +15,11 @@ export const REVIEWS_INTRO = {
   ratingLabel: 'average rating',
   count: '2,400+',
   countLabel: 'reviews on Google & Zomato',
-  prev: 'Previous review',
-  next: 'Next review',
+  hint: 'Every note sways, can be tugged, and opens into a full card.',
+  prev: 'Previous reviews',
+  next: 'Next reviews',
+  open: 'Read the full review from',
+  close: 'Close',
   cta: 'Book your table',
   message: "Hi Hotel Delicious, I read your reviews and I'd like to book a table.",
 }

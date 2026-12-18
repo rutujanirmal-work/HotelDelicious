@@ -1,6 +1,6 @@
 // Version 1 hero: "The Turning Table". Six signature dishes sit on a round
 // table in the bottom-right; scrolling turns the table and brings each dish
-// into the warm spotlight while its story shows on the left.
+// into the warm spotlight with its name and price pinned beside it.
 
 // Dish images made by scripts/optimize-hero-v1.mjs, in three widths each.
 const FILES = import.meta.glob('../../../assets/landing-v1/hero/*.webp', { eager: true, import: 'default' })
@@ -13,6 +13,13 @@ export const HERO = {
   eyebrow: 'Fine Indian Dining & Banquets',
   tagline: 'Where every meal becomes an occasion.',
   scrollHint: 'Scroll to turn the table',
+  intro: 'North Indian, Mughlai and tandoor classics, cooked slow and served warm, with banquet halls for the days you want to remember.',
+  // The facts beside the title (DEMO, kept in step with the rest of the site)
+  facts: [
+    { value: 'Since 1998', label: 'Serving Pune' },
+    { value: '400 guests', label: 'Banquet halls' },
+    { value: 'Open daily', label: 'Lunch & dinner' },
+  ],
 }
 
 // The table and the first dish come from public/hero/ and are preloaded in

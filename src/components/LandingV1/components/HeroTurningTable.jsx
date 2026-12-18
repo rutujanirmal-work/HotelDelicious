@@ -11,8 +11,9 @@ const N = DISHES.length
 
 // Version 1 hero, "The Turning Table". The stage stays pinned while you
 // scroll through this tall section; the table in the bottom-right turns and
-// brings each signature dish into the spotlight, and its story changes on
-// the left. Scroll is the only control.
+// brings each signature dish into the spotlight, with its name and price
+// pinned right beside the plate. The left side stays still: who we are, a
+// few facts and the buttons. Scroll is the only control.
 function HeroTurningTable() {
   const section = useRef(null)
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] })
@@ -38,22 +39,33 @@ function HeroTurningTable() {
         />
 
         <TurningTable turn={turn} />
+        <DishStory front={front} />
 
         <div className="relative mx-auto flex h-full max-w-7xl flex-col px-4 pt-20 sm:px-6 sm:pt-24 lg:justify-center lg:px-10 lg:pb-14 lg:pt-20">
           <div className="turning-text">
             <p className="text-[0.65rem] font-medium uppercase tracking-label text-brass-500 sm:text-xs">{HERO.eyebrow}</p>
 
-            <h1 className="mt-3 font-display text-5xl font-medium leading-[0.95] text-cream-50 sm:mt-4 sm:text-[clamp(3.5rem,min(7.5vw,11vh),6.5rem)]">
+            <h1 className="mt-3 font-display text-5xl font-medium leading-[0.95] text-cream-50 sm:mt-4 sm:text-[clamp(3.5rem,min(7.5vw,11vh,5vw),6.5rem)]">
               Hotel <em className="font-normal italic text-brass-300">Delicious</em>
             </h1>
 
-            <p className="mt-4 hidden text-lg font-light text-cream-300 sm:block short:hidden">{HERO.tagline}</p>
+            <p className="mt-3 font-display text-xl italic text-cream-50 sm:mt-4 sm:text-2xl">{HERO.tagline}</p>
+            <p className="mt-2 hidden max-w-md text-[0.95rem] font-light leading-relaxed text-cream-300 sm:block short:hidden">
+              {HERO.intro}
+            </p>
 
-            <div className="my-5 h-px w-24 bg-gradient-to-r from-brass-500/70 to-transparent sm:my-8 short:sm:my-5" />
+            <div className="my-5 h-px w-24 bg-gradient-to-r from-brass-500/70 to-transparent sm:my-7 short:sm:my-4" />
 
-            <DishStory front={front} />
+            <ul className="grid max-w-md grid-cols-3 gap-3 sm:gap-5 max-sm:short:hidden">
+              {HERO.facts.map((f) => (
+                <li key={f.value} className="border-l border-brass-500/40 pl-3">
+                  <p className="font-display text-lg leading-tight text-brass-300 sm:text-[1.35rem]">{f.value}</p>
+                  <p className="mt-0.5 text-[0.6rem] uppercase tracking-[0.16em] text-cream-500 sm:text-[0.65rem]">{f.label}</p>
+                </li>
+              ))}
+            </ul>
 
-            <div className="mt-5 flex flex-wrap items-center gap-3 sm:mt-8 short:sm:mt-5">
+            <div className="mt-6 flex flex-wrap items-center gap-3 sm:mt-8 short:sm:mt-5">
               <a
                 href={whatsappLink(`Hi ${SITE.name}, I'd like to reserve a table.`)}
                 target="_blank"
